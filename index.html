@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>the language of love</title>
+<link rel="stylesheet" href="shared/flower.css">
+</head>
+<body>
+<div id="flower-root"></div>
+
+<div class="gate" id="startGate" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+  <div class="gate-card">
+    <div class="flower-emoji" aria-hidden="true">🌼</div>
+    <h2 id="startTitle">for you</h2>
+    <p>A white frangipani, made of thousands of ways to say it.</p>
+    <button type="button" class="primary" id="startBtn" style="width:100%">Open it 🌸</button>
+  </div>
+</div>
+
+<script src="shared/vendor/three.min.js"></script>
+<script src="shared/vendor/OrbitControls.js"></script>
+<script src="shared/beautifulData.js"></script>
+<script src="shared/flower.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  // ▼▼▼ TO CHANGE THE SONG ▼▼▼
+  // 1. Put your MP3 file in this same folder (next to index.html).
+  // 2. Write its exact file name below, between the quotes.
+  //    (The simplest way: rename your file to  music.mp3  and leave this as is.)
+  var MUSIC_MP3 = "music.mp3";
+  // ▲▲▲ TO CHANGE THE SONG ▲▲▲
+
+  var flower = window.initFlower(document.getElementById("flower-root"), {
+    data: window.BEAUTIFUL_DATA,
+    ariaLabel: "A single white frangipani flower, formed from you are so beautiful phrases in many languages, floating in space"
+  });
+
+  document.getElementById("startBtn").addEventListener("click", function () {
+    document.getElementById("startGate").classList.add("hidden");
+    flower.start();
+    startMusic();
+  });
+
+  function startMusic() {
+    if (!MUSIC_MP3) return;
+    var audio = new Audio(MUSIC_MP3);
+    audio.loop = true;
+    audio.volume = 0;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "music-toggle";
+    btn.textContent = "\uD83D\uDD0A Music on";
+    btn.setAttribute("aria-label", "Mute music");
+    document.querySelector(".stage-wrap").appendChild(btn);
+    var muted = false;
+    btn.addEventListener("click", function () {
+      muted = !muted;
+      audio.muted = muted;
+      btn.textContent = muted ? "\uD83D\uDD07 Music off" : "\uD83D\uDD0A Music on";
+      btn.setAttribute("aria-label", muted ? "Unmute music" : "Mute music");
+    });
+    audio.play().then(function () {
+      var t0 = performance.now();
+      (function fade() {
+        var k = Math.min(1, (performance.now() - t0) / 2500);
+        audio.volume = 0.85 * k;
+        if (k < 1) requestAnimationFrame(fade);
+      })();
+    }).catch(function () {
+      btn.textContent = "\u25B6 Play music";
+      btn.onclick = function () {
+        audio.volume = 0.85;
+        audio.play();
+        btn.textContent = "\uD83D\uDD0A Music on";
+        btn.onclick = null;
+      };
+    });
+  }
+})();
+</script>
+</body>
+</html>
